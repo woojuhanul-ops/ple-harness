@@ -1,0 +1,22 @@
+# Nexus harness — PLE submission entry (final).
+# Structure follows the official custom-openai sample; the harness code is
+# ours (design 2026-12-12 sections 3-5: 3-stage pipeline, gates A-D,
+# survival devices, cost governor).
+name: nexus-harness
+model_api: openai-compatible/gpt-oss-120b
+install: >-
+  uv venv --python 3.12 /opt/harness/venv
+  && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+serve: /opt/harness/venv/bin/python {src}/serve.py
+env:
+  # Claude Opus 5.5 has a large window; compact well above the gpt-oss setting.
+  COMPACT_AT_TOKENS: "90000"
+  # Survival device 3: hard turn cap, independent of the cost governor.
+  HARNESS_MAX_TURNS: "60"
+  # Cost governor (provisional values — re-fixed by measurement on the
+  # public 29 tasks before the real run; see nexus_governor.py).
+  HARNESS_TASK_BUDGET_USD: "11.00"
+  HARNESS_DEGRADE_FRACTION: "0.80"
+  HARNESS_TOKEN_BUDGET: "0"
+  HARNESS_LEDGER_PATH: "/tmp/nexus_cost_ledger.jsonl"
+  HARNESS_SEED: "0"
